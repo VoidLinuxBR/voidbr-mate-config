@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+#
+#   voidbr-mate-tweaks
+#   Created: ter 15 dez 2026 20:43:51 -04
+#   Altered: ter 15 dez 2026 20:43:51 -04
+#
+#   Copyright (c) 2026, Vilmar Catafesta <vcatafesta@gmail.com>
+#   Copyright (c) 2026, VoidLinuxBR Team
+#   Assembled By Vilmar Catafesta for the VoidBR project.
+#   All rights reserved.
+#
+#   - v1.0 (2026-12-15): Versão inicial — GTK4 + PyGObject, no padrão dos outros
+#     voidbr-*-tweaks, com a base comum dos sabores X11 (voidbr-utils:
+#     /usr/lib/voidbr/voidbr_x11_tweaks.py). Abas Aparência, Janelas (tema do
+#     Marco, foco, botões), Painel, Papel de parede, Áreas de trabalho,
+#     Teclado/mouse/touchpad, Idioma e região e Tela de login; botões 👤 Usuário,
+#     🗂️ Perfis, 🔵 Padrão MATE, ↩️ Padrão VoidBR e ✅ Aplicar. Tudo pelo
+#     gsettings (dconf), na hora. Textos traduzidos (gettext, domínio
+#     voidbr-mate-tweaks).
+#
+#   Redistribution and use in source and binary forms, with or without
+#   modification, are permitted provided that the following conditions
+#   are met:
+#   1. Redistributions of source code must retain the above copyright
+#      notice, this list of conditions and the following disclaimer.
+#   2. Redistributions in binary form must reproduce the above copyright
+#      notice, this list of conditions and the following disclaimer in the
+#      documentation and/or other materials provided with the distribution.
+#
+#   THIS SOFTWARE IS PROVIDED BY Vilmar Catafesta ''AS IS'' AND ANY EXPRESS OR
+#   IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+#   OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+#   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+#   INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+#   NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+#   DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+#   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+#   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+#   THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+##############################################################################
+"""
+VoidBR MATE Tweaks - ajustes do MATE do VoidBR sem abrir as configurações uma
+a uma.
+
+Requer: PyGObject (GTK4) e o voidbr-utils (base comum dos Tweaks X11).
+
+Tudo vai para o dconf do usuário (gsettings), e o MATE muda na hora:
+    org.mate.interface, org.mate.peripherals-*   tema, ícones, fonte, cursor,
+                                                 teclado, mouse e touchpad
+    org.mate.Marco.general                       janelas e áreas de trabalho
+    org.mate.panel.toplevel (painel do menu)     posição, altura e esconder
+    org.mate.background                          papel de parede
+Padrão VoidBR: carrega o /org/mate/ do dconf do /etc/skel; Padrão MATE: zera
+o /org/mate/ (valores de fábrica).
+"""
+
+import re
+import sys
+
+import gettext
+
+sys.path.insert(0, "/usr/lib/voidbr")
+import voidbr_x11_tweaks as x11  # noqa: E402
+
+gettext.bindtextdomain("voidbr-mate-tweaks", "/usr/share/locale")
+_ = gettext.translation("voidbr-mate-tweaks", "/usr/share/locale", fallback=True).gettext
+
+VERSAO = "1.0"
+MARCO = "org.mate.Marco.general"
+TOPLEVEL = "org.mate.panel.toplevel"
+FOCO = {"clique": "click", "mouse": "sloppy"}
+LAYOUT = {"direita": "menu:minimize,maximize,close", "esquerda": "close,minimize,maximize:menu"}
+MODOS = {"fill": "zoom", "fit": "scaled", "center": "centered", "stretch": "stretched",
+         "tile": "wallpaper"}
+
+
+def _lista_gs(texto):
+    return re.findall(r"'([^']*)'", texto or "")
+
+
+def _painel_principal():
+    """O painel que tem o menu (o do VoidBR é o 'top', colocado embaixo)."""
+    objetos = _lista_gs(x11.gs_ler("org.mate.panel", "object-id-list"))
+    for obj in objetos:
+        caminho = f"/org/mate/panel/objects/{obj}/"
+        if x11.gs_ler("org.mate.panel.object", "object-type", caminho) in ("menu-bar", "menu"):
+            tl = x11.gs_ler("org.mate.panel.object", "toplevel-id", caminho)
+            if tl:
+                return tl
+    tops = _lista_gs(x11.gs_ler("org.mate.panel", "toplevel-id-list"))
+    return tops[0] if tops else None
+
+
+class Mate(x11.Sabor):
+    nome = "MATE"
+    chave = "mate"
+    versao = VERSAO
+    app_id = "org.voidbr.MateTweaks"
+    subtitulo = _("Aparência, janelas, painel, papel de parede, áreas de trabalho, teclado e mouse")
+    rotulo_barra = _("📊 Painel")
+    campos = {"gtk_tema", "icones", "cursor", "cursor_tamanho", "fonte",
+              "tema_janela", "foco", "botoes",
+              "barra_posicao", "barra_altura", "barra_esconder",
+              "areas",
+              "papel", "papel_modo",
+              "repeticao_atraso", "repeticao_taxa",
+              "toque", "rolagem_natural", "velocidade", "entrada_sessao"}
+    PADRAO = {
+        "gtk_tema": "Tokyonight-Dark-Theme", "icones": "Tokyonight-Dark-Icons",
+        "cursor": "default", "cursor_tamanho": 24, "fonte": "Abel 10",
+        "tema_janela": "Tokyonight-Dark", "foco": "clique", "botoes": "direita",
+        "barra_posicao": "bottom", "barra_altura": 24, "barra_esconder": False,
+        "areas": 4,
+        "papel": "/usr/share/backgrounds/voidbr/voidbr-wallpaper.avif", "papel_modo": "fill",
+        "repeticao_atraso": 500, "repeticao_taxa": 30,
+        "toque": False, "rolagem_natural": False, "velocidade": 0,
+    }
+    arquivos_skel = [".config/plank", ".config/conky"]
+    editar = []
+    tooltip_sabor = _("Volta ao MATE original: os valores de fábrica do MATE, sem nada do VoidBR.")
+    tooltip_voidbr = _("Volta ao visual VoidBR completo: tema Tokyo Night, painéis, dock e papel "
+                       "de parede.")
+    arquivos_backup = [".config/dconf/user"]
+    dica_padrao_sabor = _("Todas as configurações do MATE (dconf /org/mate/) voltam aos valores de "
+                          "fábrica, na hora: tema, painéis, papel de parede e atalhos. Para "
+                          "voltar, use o botão Padrão VoidBR. As configurações atuais ficam "
+                          "guardadas em ~/.voidbr-skel-backup-<data>.")
+
+    def __init__(self):
+        self._layout_lido = None
+
+    def rodando(self):
+        return x11.tem_x() and (x11.rodando("mate-session") or x11.rodando("marco"))
+
+    # ----- aparência -----
+    def ler_aparencia(self, v):
+        for chave, campo in (("gtk-theme", "gtk_tema"), ("icon-theme", "icones"),
+                             ("font-name", "fonte")):
+            val = x11.gs_ler("org.mate.interface", chave)
+            if val:
+                v[campo] = val
+        val = x11.gs_ler("org.mate.peripherals-mouse", "cursor-theme")
+        if val:
+            v["cursor"] = val
+        try:
+            v["cursor_tamanho"] = int(x11.gs_ler("org.mate.peripherals-mouse", "cursor-size"))
+        except (TypeError, ValueError):
+            pass
+
+    def gravar_aparencia(self, v):
+        x11.gs_gravar("org.mate.interface", "gtk-theme", v["gtk_tema"])
+        x11.gs_gravar("org.mate.interface", "icon-theme", v["icones"])
+        x11.gs_gravar("org.mate.interface", "font-name", v["fonte"])
+        x11.gs_gravar("org.mate.peripherals-mouse", "cursor-theme", v["cursor"])
+        x11.gs_gravar("org.mate.peripherals-mouse", "cursor-size", int(v["cursor_tamanho"]))
+
+    # ----- janelas e áreas (Marco) -----
+    def temas_janela(self):
+        return x11.temas_com("metacity-1")
+
+    def ler_janelas(self, v):
+        v["tema_janela"] = x11.gs_ler(MARCO, "theme") or v["tema_janela"]
+        v["foco"] = "clique" if x11.gs_ler(MARCO, "focus-mode") in (None, "click") else "mouse"
+        self._layout_lido = x11.gs_ler(MARCO, "button-layout") or ""
+        esq, _sep, _dir = self._layout_lido.partition(":")
+        v["botoes"] = "esquerda" if "close" in esq else "direita"
+
+    def gravar_janelas(self, v):
+        x11.gs_gravar(MARCO, "theme", v["tema_janela"])
+        x11.gs_gravar(MARCO, "focus-mode", FOCO.get(v["foco"], "click"))
+        # o layout do VoidBR pode ter outros botões: só troca se o lado mudou
+        lido = self._layout_lido or ""
+        lado_lido = "esquerda" if "close" in lido.partition(":")[0] else "direita"
+        if v["botoes"] != lado_lido or not lido:
+            x11.gs_gravar(MARCO, "button-layout", LAYOUT[v["botoes"]])
+
+    def ler_areas(self, v):
+        try:
+            v["areas"] = int(x11.gs_ler(MARCO, "num-workspaces"))
+        except (TypeError, ValueError):
+            pass
+
+    def gravar_areas(self, v):
+        x11.gs_gravar(MARCO, "num-workspaces", int(v["areas"]))
+
+    # ----- painel -----
+    def ler_barra(self, v):
+        tl = _painel_principal()
+        if not tl:
+            return
+        cam = f"/org/mate/panel/toplevels/{tl}/"
+        ori = x11.gs_ler(TOPLEVEL, "orientation", cam)
+        if ori in ("top", "bottom"):
+            v["barra_posicao"] = ori
+        try:
+            v["barra_altura"] = int(x11.gs_ler(TOPLEVEL, "size", cam))
+        except (TypeError, ValueError):
+            pass
+        v["barra_esconder"] = x11.gs_ler(TOPLEVEL, "auto-hide", cam) == "true"
+
+    def gravar_barra(self, v):
+        tl = _painel_principal()
+        if not tl:
+            raise RuntimeError(_("não achei o painel do menu do MATE."))
+        cam = f"/org/mate/panel/toplevels/{tl}/"
+        x11.gs_gravar(TOPLEVEL, "orientation", v["barra_posicao"], cam)
+        x11.gs_gravar(TOPLEVEL, "size", int(v["barra_altura"]), cam)
+        x11.gs_gravar(TOPLEVEL, "auto-hide", bool(v["barra_esconder"]), cam)
+
+    # ----- papel de parede -----
+    def ler_papel(self, v):
+        v["papel"] = x11.gs_ler("org.mate.background", "picture-filename") or v["papel"]
+        inv = {b: a for a, b in MODOS.items()}
+        v["papel_modo"] = inv.get(x11.gs_ler("org.mate.background", "picture-options"),
+                                  v["papel_modo"])
+
+    def gravar_papel(self, v):
+        x11.gs_gravar("org.mate.background", "picture-filename", v["papel"])
+        x11.gs_gravar("org.mate.background", "picture-options", MODOS.get(v["papel_modo"], "zoom"))
+
+    # ----- teclado, mouse e touchpad (do usuário, sem senha) -----
+    def ler_teclado(self, v):
+        for chave, campo in (("delay", "repeticao_atraso"), ("rate", "repeticao_taxa")):
+            try:
+                v[campo] = int(x11.gs_ler("org.mate.peripherals-keyboard", chave))
+            except (TypeError, ValueError):
+                pass
+
+    def gravar_teclado(self, v):
+        x11.gs_gravar("org.mate.peripherals-keyboard", "delay", int(v["repeticao_atraso"]))
+        x11.gs_gravar("org.mate.peripherals-keyboard", "rate", int(v["repeticao_taxa"]))
+
+    def ler_entrada(self, v):
+        v["toque"] = x11.gs_ler("org.mate.peripherals-touchpad", "tap-to-click") == "true"
+        v["rolagem_natural"] = x11.gs_ler("org.mate.peripherals-touchpad", "natural-scroll") == "true"
+        try:
+            acc = float(x11.gs_ler("org.mate.peripherals-mouse", "motion-acceleration"))
+            # -1 = o normal do sistema; 1 a 10 = devagar a rápido
+            v["velocidade"] = 0 if acc < 1 else int(round((acc - 1) / 9 * 200 - 100))
+        except (TypeError, ValueError):
+            pass
+
+    def gravar_entrada(self, v):
+        x11.gs_gravar("org.mate.peripherals-touchpad", "tap-to-click", bool(v["toque"]))
+        x11.gs_gravar("org.mate.peripherals-touchpad", "natural-scroll", bool(v["rolagem_natural"]))
+        vel = int(v["velocidade"])
+        acc = -1.0 if vel == 0 else round(1 + (vel + 100) / 200 * 9, 1)
+        x11.gs_gravar("org.mate.peripherals-mouse", "motion-acceleration", acc)
+
+    # ----- padrões -----
+    def padrao_sabor(self):
+        x11.dconf_zerar("/org/mate/")
+        return True
+
+    def pos_padrao_voidbr(self):
+        texto = x11.dconf_do_skel("/org/mate/")
+        if not texto:
+            raise RuntimeError(_("não consegui ler o dconf do /etc/skel."))
+        x11.dconf_zerar("/org/mate/")
+        x11.dconf_carregar("/org/mate/", texto)
+        return True
+
+
+if __name__ == "__main__":
+    sys.exit(x11.main(Mate()))

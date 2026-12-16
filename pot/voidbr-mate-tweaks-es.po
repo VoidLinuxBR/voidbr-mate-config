@@ -1,0 +1,43 @@
+# Chili Tradutor Go - 2.1.31-20261203
+# Copyright (C) 2019-2026 Vilmar Catafesta <vcatafesta@gmail.com>
+# This file is distributed under the same license as the voidbr-mate-tweaks package.
+msgid ""
+msgstr ""
+"Project-Id-Version: voidbr-mate-tweaks\n"
+"POT-Creation-Date: 2026-12-15 17:42-0400\n"
+"PO-Revision-Date: 2026-12-15 17:42-0400\n"
+"Last-Translator: Vilmar Catafesta <vcatafesta@gmail.com>\n"
+"Language-Team: es <https://github.com/chililinux/chili-tradutor-go>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: usr/bin/voidbr-mate-tweaks:100
+msgid "Aparência, janelas, painel, papel de parede, áreas de trabalho, teclado e mouse"
+msgstr "Apariencia, ventanas, panel, fondo de pantalla, áreas de trabajo, teclado y ratón"
+
+#: usr/bin/voidbr-mate-tweaks:101
+msgid "📊 Painel"
+msgstr "📊 Panel"
+
+#: usr/bin/voidbr-mate-tweaks:121
+msgid "Volta ao MATE original: os valores de fábrica do MATE, sem nada do VoidBR."
+msgstr "Vuelve al MATE original: los valores de fábrica de MATE, sin nada de VoidBR."
+
+#: usr/bin/voidbr-mate-tweaks:122
+msgid "Volta ao visual VoidBR completo: tema Tokyo Night, painéis, dock e papel de parede."
+msgstr "Vuelve al aspecto completo de VoidBR: tema Tokyo Night, paneles, dock y fondo."
+
+#: usr/bin/voidbr-mate-tweaks:125
+msgid "Todas as configurações do MATE (dconf /org/mate/) voltam aos valores de fábrica, na hora: tema, painéis, papel de parede e atalhos. Para voltar, use o botão Padrão VoidBR. As configurações atuais ficam guardadas em ~/.voidbr-skel-backup-<data>."
+msgstr "Todas las configuraciones de MATE (dconf /org/mate/) vuelven a los valores de fábrica, al instante: tema, paneles, fondo y atajos. Para volver, use el botón Predeterminado de VoidBR. Las configuraciones actuales se guardan en ~/.voidbr-skel-backup-<fecha>."
+
+#: usr/bin/voidbr-mate-tweaks:205
+msgid "não achei o painel do menu do MATE."
+msgstr "no encontré el panel del menú de MATE."
+
+#: usr/bin/voidbr-mate-tweaks:259
+msgid "não consegui ler o dconf do /etc/skel."
+msgstr "no pude leer el dconf de /etc/skel."

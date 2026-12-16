@@ -12,7 +12,12 @@ url="https://github.com/voidlinuxbr/${pkgname}"
 source=("git+${url}.git")
 md5sums=('SKIP')
 makedepends=()
-depends=()
+depends=(
+	voidbr-utils # base dos Tweaks X11, Idioma e região
+	python3-gobject
+	gtk4
+	dconf # Padrão VoidBR/MATE
+)
 backup=()
 
 package() {
